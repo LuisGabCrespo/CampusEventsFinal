@@ -47,3 +47,6 @@ if (app.Environment.IsDevelopment())
 }
 
 app.Run();
+
+// Expose the entry point to the test project (WebApplicationFactory<Program>).
+public partial class Program { }
