@@ -20,7 +20,7 @@ https://campusevents-web-asfyc6f6hbhmdgfq.spaincentral-01.azurewebsites.net/
 - `CampusEvents.slnx` — solution file.
 - `src/CampusEvents/` — MVC application, Identity configuration, EF Core models, and migrations.
 - `tests/CampusEvents.Tests/` — SQL Server relational and authenticated HTTP tests.
-- `docs/Project1-Traceability.md` — requirements, lesson status, implementation references, and acceptance evidence.
+- `RTM.md` — requirements, lesson status, implementation references, and acceptance evidence.
 - `artifacts/CampusEvents-Release/` — generated Release output (not source-controlled).
 - `.github/workflows/ci.yml` — Continuous Integration workflow.
 - `.github/workflows/cd.yml` — Continuous Deployment workflow.
@@ -138,7 +138,7 @@ The CI result demonstrates that the automated test suite passed in that workflow
 - Administrator-only accounts do not receive access to participant names or email addresses.
 - The shared Error page handles unexpected non-Development failures without exposing exception details.
 
-Use `docs/Project1-Traceability.md` to track security, accessibility, usability, compatibility, reliability, concurrency, and performance checks.
+Use `RTM.md` to track security, accessibility, usability, compatibility, reliability, concurrency, and performance checks.
 
 Record observed browser versions, viewport widths, test counts, dataset sizes, timing methods, dates, and outcomes. Do not mark checks verified until they have actually been executed.
 
@@ -172,7 +172,7 @@ Migrations are **not** applied automatically in Production. With instructor appr
 dotnet ef migrations script --idempotent --project src\CampusEvents --startup-project src\CampusEvents -o migrate.sql
 ```
 
-Record the date, database identity, and observed result in `docs/Project1-Traceability.md`.
+Record the date, database identity, and observed result in `RTM.md`.
 
 The `Organizer` and `Administrator` roles and the classroom accounts are created by the Identity seed. It runs in Development, or in Production only when this App Service setting is present:
 
@@ -230,13 +230,13 @@ The GitHub Actions workflows have been successfully executed.
 
 Successful CI and CD workflow executions can be reviewed under the repository's **Actions** tab.
 
-After deployment, perform a live smoke test covering Visitor, Participant, Organizer, and Administrator workflows. Record the results in `docs/Project1-Traceability.md`.
+After deployment, perform a live smoke test covering Visitor, Participant, Organizer, and Administrator workflows. Record the results in `RTM.md`.
 
 ## Documentation and Evidence
 
 The consolidated traceability document is:
 
-`docs/Project1-Traceability.md`
+`RTM.md`
 
 It contains the requirements and implementation mapping for Lessons 1–9, verification status, CI/CD and deployment evidence, and outstanding acceptance checks.
 
