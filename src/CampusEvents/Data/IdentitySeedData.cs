@@ -24,6 +24,7 @@ public static class IdentitySeedData
         var administratorPassword = configuration["SeedAccounts:Administrator:Password"];
         var organizerEmail = configuration["SeedAccounts:Organizer:Email"];
         var organizerPassword = configuration["SeedAccounts:Organizer:Password"];
+        var resetPasswords = configuration.GetValue<bool>("SeedAccounts:ResetPasswords");
 
         if (string.IsNullOrWhiteSpace(administratorEmail) || string.IsNullOrWhiteSpace(administratorPassword)
             || string.IsNullOrWhiteSpace(organizerEmail) || string.IsNullOrWhiteSpace(organizerPassword))
@@ -87,8 +88,8 @@ public static class IdentitySeedData
 
         await EnsureRoleAsync(roleManager, RoleNames.Administrator);
         await EnsureRoleAsync(roleManager, RoleNames.Organizer);
-        await EnsureAdministratorAsync(userManager, administratorEmail, administratorPassword);
-        await EnsureOrganizerAsync(userManager, organizerEmail, organizerPassword);
+        await EnsureAdministratorAsync(userManager, administratorEmail, administratorPassword, resetPasswords);
+        await EnsureOrganizerAsync(userManager, organizerEmail, organizerPassword, resetPasswords);
     }
 
     private static void EnsureSucceeded(IdentityResult result, string operation)
@@ -116,7 +117,7 @@ public static class IdentitySeedData
     }
 
     private static async Task EnsureAdministratorAsync(
-        UserManager<ApplicationUser> userManager, string email, string password)
+        UserManager<ApplicationUser> userManager, string email, string password, bool resetPasswords)
     {
         var user = await userManager.FindByIdAsync(ClassroomAdministratorId);
 
@@ -149,11 +150,12 @@ public static class IdentitySeedData
 
             EnsureSucceeded(updateResult, "updating the classroom Administrator account");
 
-            if (!await userManager.HasPasswordAsync(user))
+            if (resetPasswords)
             {
-                var passwordResult = await userManager.AddPasswordAsync(user, password);
+                var passwordToken = await userManager.GeneratePasswordResetTokenAsync(user);
+                var passwordResult = await userManager.ResetPasswordAsync(user, passwordToken, password);
 
-                EnsureSucceeded(passwordResult, "adding the classroom Administrator password");
+                EnsureSucceeded(passwordResult, "resetting the classroom Administrator password");
             }
         }
 
@@ -165,7 +167,8 @@ public static class IdentitySeedData
         }
     }
 
-    private static async Task EnsureOrganizerAsync(UserManager<ApplicationUser> userManager, string email, string password)
+    private static async Task EnsureOrganizerAsync(
+        UserManager<ApplicationUser> userManager, string email, string password, bool resetPasswords)
     {
         var user = await userManager.FindByIdAsync(ExistingOrganizerId);
 
@@ -197,12 +200,12 @@ public static class IdentitySeedData
             var updateResult = await userManager.UpdateAsync(user);
 
             EnsureSucceeded(updateResult, "updating the existing seed Organizer identity");
-
-            if (!await userManager.HasPasswordAsync(user))
+            if (resetPasswords)
             {
-                var passwordResult = await userManager.AddPasswordAsync(user, password);
+                var passwordToken = await userManager.GeneratePasswordResetTokenAsync(user);
+                var passwordResult = await userManager.ResetPasswordAsync(user, passwordToken, password);
 
-                EnsureSucceeded(passwordResult, "adding the classroom Organizer password");
+                EnsureSucceeded(passwordResult, "resetting the classroom Organizer password");
             }
         }
 

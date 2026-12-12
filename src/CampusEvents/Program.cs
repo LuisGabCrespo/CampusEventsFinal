@@ -25,7 +25,8 @@ builder.Services.AddIdentity<ApplicationUser, IdentityRole>(options =>
     options.Password.RequireNonAlphanumeric = false;
     options.SignIn.RequireConfirmedAccount = false;
 })
-.AddEntityFrameworkStores<ApplicationDbContext>();
+.AddEntityFrameworkStores<ApplicationDbContext>()
+.AddDefaultTokenProviders();
 
 builder.Services.ConfigureApplicationCookie(options =>
 {
@@ -61,8 +62,16 @@ if (app.Environment.IsDevelopment())
     using var scope = app.Services.CreateScope();
     var services = scope.ServiceProvider;
     var context = services.GetRequiredService<ApplicationDbContext>();
-    await DbInitializer.SeedAsync(context, services.GetRequiredService<TimeProvider>());
-    await IdentitySeedData.SeedAsync(services, builder.Configuration);
+
+    await DbInitializer.SeedAsync(
+        context,
+        services.GetRequiredService<TimeProvider>());
+}
+
+if (app.Environment.IsDevelopment() || app.Environment.IsProduction())
+{
+    using var scope = app.Services.CreateScope();
+    await IdentitySeedData.SeedAsync(scope.ServiceProvider, builder.Configuration);
 }
 
 app.Run();
