@@ -90,3 +90,5 @@ dotnet publish .\src\CampusEvents\CampusEvents.csproj -c Release -o .\artifacts\
 ```
 
 The hosting provider, deployment target, production SQL Server, approved time-zone/DST policy, protected configuration mechanism, and migration/backup authorization must be supplied by the instructor/institution. They are intentionally not invented here. Before deployment, confirm the target database identity, schema history, migration plan, backup/recovery expectations, and app/schema compatibility. Supply `ConnectionStrings__DefaultConnection` and `ASPNETCORE_ENVIRONMENT=Production` through the approved host's protected configuration. Apply schema changes only through the instructor-approved migration procedure, then perform and record a live smoke test for Visitor, Participant, Organizer, and Administrator workflows.
+
+CI workflow verification.
