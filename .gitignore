@@ -6,3 +6,6 @@ obj/
 appsettings.Production.json
 secrets.json
 TestResults/
+
+# Generated Release publish output
+/artifacts/
