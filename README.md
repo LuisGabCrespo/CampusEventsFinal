@@ -11,7 +11,8 @@ The application is deployed to Microsoft Azure App Service.
 - **Region:** Spain Central
 - **Production database:** Azure SQL Database (`CampusEventsDb`)
 
-**Live application:**  
+**Live application:**
+
 https://campusevents-web-asfyc6f6hbhmdgfq.spaincentral-01.azurewebsites.net/
 
 ## Repository Layout
@@ -19,7 +20,7 @@ https://campusevents-web-asfyc6f6hbhmdgfq.spaincentral-01.azurewebsites.net/
 - `CampusEvents.slnx` — solution file.
 - `src/CampusEvents/` — MVC application, Identity configuration, EF Core models, and migrations.
 - `tests/CampusEvents.Tests/` — SQL Server relational and authenticated HTTP tests.
-- `docs/Project1-Traceability.md` — requirements, lesson status, and acceptance evidence.
+- `docs/Project1-Traceability.md` — requirements, lesson status, implementation references, and acceptance evidence.
 - `artifacts/CampusEvents-Release/` — generated Release output (not source-controlled).
 - `.github/workflows/ci.yml` — Continuous Integration workflow.
 - `.github/workflows/cd.yml` — Continuous Deployment workflow.
@@ -115,6 +116,17 @@ To use another authorized SQL Server, set `CEMS_TEST_SQLSERVER` to a connection 
 
 Do not point automated tests at the Development or production application database.
 
+### Continuous Integration Test Results
+
+The GitHub Actions CI workflow has successfully completed on a Windows GitHub-hosted runner.
+
+- **Result:** Successful.
+- **Automated tests:** 41 passed.
+- **Runner:** `windows-latest`.
+- **Reason for Windows runner:** The SQL Server test fixture uses LocalDB, which is not supported on Linux runners.
+
+The CI result demonstrates that the automated test suite passed in that workflow execution. It does not replace manual browser, accessibility, or complete acceptance testing.
+
 ## Roles, Error Handling, and Quality Checks
 
 - Participant access follows account registration.
@@ -156,7 +168,7 @@ Never commit production connection strings, passwords, or publishing credentials
 
 GitHub Actions automates the build and test process.
 
-Workflow file: `.github/workflows/ci.yml`
+**Workflow file:** `.github/workflows/ci.yml`
 
 The CI workflow:
 
@@ -172,7 +184,7 @@ The workflow runs on a Windows GitHub-hosted runner because the SQL Server test 
 
 GitHub Actions also automates publishing and deployment to Azure App Service.
 
-Workflow file: `.github/workflows/cd.yml`
+**Workflow file:** `.github/workflows/cd.yml`
 
 The CD workflow:
 
@@ -190,11 +202,25 @@ The deployment workflow targets the `lesson070809` branch and can also be starte
 
 ### CI/CD Verification
 
+The GitHub Actions workflows have been successfully executed.
+
+- **CI:** Successful. All 41 automated tests passed on a Windows GitHub-hosted runner.
+- **CD:** Successful. The Release application was deployed to Azure App Service.
+- **Hosting:** Azure App Service `campusevents-web`, Spain Central.
+- **Live application:** https://campusevents-web-asfyc6f6hbhmdgfq.spaincentral-01.azurewebsites.net/
+
 Successful CI and CD workflow executions can be reviewed under the repository's **Actions** tab.
 
-The live application can be accessed at:
+After deployment, perform a live smoke test covering Visitor, Participant, Organizer, and Administrator workflows. Record the results in `docs/Project1-Traceability.md`.
 
-https://campusevents-web-asfyc6f6hbhmdgfq.spaincentral-01.azurewebsites.net/
+## Documentation and Evidence
 
-After deployment, perform a live smoke test covering Visitor, Participant, Organizer, and Administrator workflows.
+The consolidated traceability document is:
 
+`docs/Project1-Traceability.md`
+
+It contains the requirements and implementation mapping for Lessons 1–9, verification status, CI/CD and deployment evidence, and outstanding acceptance checks.
+
+Keep verification records accurate. A successful CI run or Azure deployment does not automatically mean every requirement has been independently verified.
+
+Do not store passwords, publishing profiles, access tokens, or other secrets in the README or traceability document.
