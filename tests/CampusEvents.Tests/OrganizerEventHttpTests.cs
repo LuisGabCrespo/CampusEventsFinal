@@ -304,7 +304,6 @@ public class OrganizerEventHttpTests
 
 	[Theory]
 	[InlineData("foreign")]
-	[InlineData("published")]
 	[InlineData("cancelled")]
 	public async Task Edit_ForeignOrIneligibleEvent_DoesNotMutate(string kind)
 	{
@@ -315,7 +314,6 @@ public class OrganizerEventHttpTests
 		var id = await EventAsync(database, category,
 			kind == "foreign" ? otherId : ownerId,
 			"Protected Original Event",
-			kind == "published" ? EventStatus.Published :
 			kind == "cancelled" ? EventStatus.Cancelled : EventStatus.Draft);
 		var snapshot = EventFields(await ReadEventAsync(database, id));
 		using var browser = Browser(host);
@@ -370,5 +368,43 @@ public class OrganizerEventHttpTests
 		Assert.Contains("Academic", html);
 		Assert.Equal(validState, EventFields(await ReadEventAsync(database, id)));
 		Assert.Equal(unrelatedBefore, EventFields(await ReadEventAsync(database, unrelated)));
+	}
+
+	[Fact]
+	public async Task Edit_OwnedPublished_EnforcesCapacityFloorAndAllowsValidEdit()
+	{
+		await using var database = await IsolatedSqlServerDatabase.CreateAsync();
+		using var host = CreateHost(database, FixedClock());
+		var (ownerId, otherId) = await AccountsAsync(host);
+		var category = await CategoryAsync(database);
+		var id = await EventAsync(database, category, ownerId, "Published Event", EventStatus.Published);
+		await using (var db = database.CreateContext())
+		{
+			db.Registrations.AddRange(
+				new Registration { UserId = ownerId, EventId = id, CreatedAt = new DateTime(2026, 4, 2, 9, 0, 0) },
+				new Registration { UserId = otherId, EventId = id, CreatedAt = new DateTime(2026, 4, 2, 9, 5, 0) });
+			await db.SaveChangesAsync();
+		}
+		using var browser = Browser(host);
+		await SignInAsync(browser, OwnerEmail);
+		var before = EventFields(await ReadEventAsync(database, id));
+
+		var lowered = ValidFields(category, await FormTokenAsync(browser, $"/Events/Edit/{id}"));
+		lowered["Capacity"] = "1";
+		var rejected = await SendFormAsync(browser, $"/Events/Edit/{id}", lowered);
+		Assert.Equal(HttpStatusCode.OK, rejected.StatusCode);
+		Assert.Contains("Capacity cannot be lower than the current registration count (2)", await rejected.Content.ReadAsStringAsync());
+		Assert.Equal(before, EventFields(await ReadEventAsync(database, id)));
+
+		var valid = ValidFields(category, await FormTokenAsync(browser, $"/Events/Edit/{id}"));
+		valid["Capacity"] = "2";
+		valid["Title"] = "Updated Published Event";
+		var saved = await SendFormAsync(browser, $"/Events/Edit/{id}", valid);
+		Assert.Equal("/Events/Manage", Location(saved).AbsolutePath);
+		var persisted = await ReadEventAsync(database, id);
+		Assert.Equal(2, persisted.Capacity);
+		Assert.Equal("Updated Published Event", persisted.Title);
+		Assert.Equal(EventStatus.Published, persisted.Status);
+		Assert.Equal(ownerId, persisted.OrganizerId);
 	}
 }

@@ -146,7 +146,7 @@ Do not assume that a successful deployment alone proves that all existing Identi
 
 **Repository and automation**
 - Repository: `LuisGabCrespo/CampusEventsFinal`
-- Branch used for CI/CD: `lesson070809`
+- Branch used for CI/CD: `lesson-070809`
 - CI workflow: `.github/workflows/ci.yml`
 - CD workflow: `.github/workflows/cd.yml`
 - CI runner: `windows-latest`
@@ -193,7 +193,7 @@ Update this section as additional checks are actually performed.
 
 | Evidence item | Observed result |
 | --- | --- |
-| Repository branch | `lesson070809` |
+| Repository branch | `lesson-070809` |
 | CI runner | Windows |
 | CI tests | 41 passed |
 | CI workflow | Successful |

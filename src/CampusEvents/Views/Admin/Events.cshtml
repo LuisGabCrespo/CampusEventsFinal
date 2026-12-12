@@ -37,9 +37,13 @@ else
             @if (User.IsInRole(RoleNames.Organizer)) { <a asp-controller="Events" asp-action="Registrations" asp-route-id="@item.Id" class="button-secondary">View Registrations</a> }
             @if (item.Status == EventStatus.Published && item.StartDateTime > now)
             {
-                <form asp-controller="Admin" asp-action="CancelEvent" asp-route-id="@item.Id" asp-route-page="@Model.CurrentPage" asp-route-pageSize="@Model.PageSize" method="post" asp-antiforgery="true" class="event-action-form">
-                    <button type="submit" class="button-danger">Cancel Event</button>
-                </form>
+                <details class="confirm-action">
+                    <summary class="button-danger">Cancel Event</summary>
+                    <p class="destructive-note">Cancelling this Event cannot be undone. The Event record is kept and marked Cancelled.</p>
+                    <form asp-controller="Admin" asp-action="CancelEvent" asp-route-id="@item.Id" asp-route-page="@Model.CurrentPage" asp-route-pageSize="@Model.PageSize" method="post" asp-antiforgery="true" class="event-action-form">
+                        <button type="submit" class="button-danger">Yes, cancel this Event</button>
+                    </form>
+                </details>
             }
         </article>
     }

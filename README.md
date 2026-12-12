@@ -164,6 +164,25 @@ The following configuration must be supplied through protected hosting settings:
 
 Never commit production connection strings, passwords, or publishing credentials to the repository.
 
+### Production Database, Roles, and Time Zone
+
+Migrations are **not** applied automatically in Production. With instructor approval and a backup, apply them deliberately, for example by generating a script and running it against Azure SQL:
+
+```cmd
+dotnet ef migrations script --idempotent --project src\CampusEvents --startup-project src\CampusEvents -o migrate.sql
+```
+
+Record the date, database identity, and observed result in `docs/Project1-Traceability.md`.
+
+The `Organizer` and `Administrator` roles and the classroom accounts are created by the Identity seed. It runs in Development, or in Production only when this App Service setting is present:
+
+- `Seeding__IdentityOnStartup=true` (set it, restart once, then remove it)
+- `SeedAccounts__Administrator__Email`, `SeedAccounts__Administrator__Password`, `SeedAccounts__Organizer__Email`, `SeedAccounts__Organizer__Password`
+
+Event Categories are created in the Administrator UI.
+
+The application time zone follows the host unless `AppTimeZone` is set (for example `AppTimeZone=America/Puerto_Rico`). Azure App Service defaults to UTC, so set this to the zone approved for the course. Until the instructor approves a zone, the time-zone gate in the traceability document stays open.
+
 ### Continuous Integration (CI)
 
 GitHub Actions automates the build and test process.
@@ -198,7 +217,7 @@ Azure publishing credentials are stored as the GitHub repository secret:
 
 `AZURE_WEBAPP_PUBLISH_PROFILE`
 
-The deployment workflow targets the `lesson070809` branch and can also be started manually through GitHub Actions.
+The deployment workflow targets the `lesson-070809` branch and can also be started manually through GitHub Actions.
 
 ### CI/CD Verification
 

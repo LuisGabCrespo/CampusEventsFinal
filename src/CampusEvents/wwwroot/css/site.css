@@ -564,3 +564,11 @@ textarea:focus-visible {
 .management-list { display: grid; gap: 1rem; }
 .management-card { padding: 1rem; border: 1px solid currentColor; border-radius: .35rem; }
 .management-card h2, .management-card h3 { margin-top: 0; }
+
+
+/* ===== Confirmation for destructive actions (no JavaScript) ===== */
+.confirm-action { display: inline-block; }
+.confirm-action > summary { cursor: pointer; list-style: none; display: inline-block; }
+.confirm-action > summary::-webkit-details-marker { display: none; }
+.confirm-action[open] { display: block; flex-basis: 100%; }
+.confirm-action .destructive-note { margin: 0.5rem 0; }

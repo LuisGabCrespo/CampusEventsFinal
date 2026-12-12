@@ -274,7 +274,7 @@ public class EventsController : Controller
 
         if (eventItem is null) return EventNotFound();
 
-        if (eventItem.Status != EventStatus.Draft)
+        if (!IsEditable(eventItem))
             return EventNotFound();
 
         var model = new EventInputModel
@@ -303,17 +303,25 @@ public class EventsController : Controller
         await using var transaction = await _context.Database.BeginTransactionAsync();
         var eventItem = await LoadOwnedEventForUpdateAsync(id, organizer.Id);
         if (eventItem is null) { await transaction.RollbackAsync(); return EventNotFound(); }
-        if (eventItem.Status != EventStatus.Draft)
+        if (!IsEditable(eventItem))
         {
             await transaction.RollbackAsync();
             return EventNotFound();
         }
         await ValidateCategoryAsync(model);
-        if (eventItem.Status == EventStatus.Published && model.Capacity is int proposedCapacity)
+        if (eventItem.Status == EventStatus.Published)
         {
-            var count = await _context.Registrations.CountAsync(r => r.EventId == eventItem.Id);
-            if (proposedCapacity < count) ModelState.AddModelError(nameof(EventInputModel.Capacity),
-                $"Capacity cannot be lower than the current registration count ({count}).");
+            // BR-EVT-009: capacity may not drop below current registrations (row is locked by LoadOwnedEventForUpdateAsync).
+            if (model.Capacity is int proposedCapacity)
+            {
+                var count = await _context.Registrations.CountAsync(r => r.EventId == eventItem.Id);
+                if (proposedCapacity < count) ModelState.AddModelError(nameof(EventInputModel.Capacity),
+                    $"Capacity cannot be lower than the current registration count ({count}).");
+            }
+            // A Published Event must remain upcoming.
+            if (model.StartDateTime is DateTime proposedStart && proposedStart <= _timeProvider.GetLocalNow().DateTime)
+                ModelState.AddModelError(nameof(EventInputModel.StartDateTime),
+                    "A Published Event must start in the future.");
         }
         if (!ModelState.IsValid)
         { await transaction.RollbackAsync(); await PopulateCategoryOptionsAsync(model); ViewData["EventId"] = id; return View(model); }
@@ -392,6 +400,11 @@ public class EventsController : Controller
         var item = await EventWriteLock.LoadAsync(_context, id);
         return item?.OrganizerId == organizerId ? item : null;
     }
+
+    // Draft Events, and Published Events that have not started, may be edited. Cancelled or started Events may not (BR-EVT-010).
+    private bool IsEditable(Event item) =>
+        item.Status == EventStatus.Draft ||
+        (item.Status == EventStatus.Published && item.StartDateTime > _timeProvider.GetLocalNow().DateTime);
 
     private ViewResult EventNotFound()
     {

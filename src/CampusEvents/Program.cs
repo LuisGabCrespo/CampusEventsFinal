@@ -7,7 +7,11 @@ using Microsoft.EntityFrameworkCore;
 var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddControllersWithViews();
-builder.Services.AddSingleton<TimeProvider>(TimeProvider.System);
+// Optional "AppTimeZone" setting (e.g. "America/Puerto_Rico"). When unset, the host's local time zone is used.
+var appTimeZoneId = builder.Configuration["AppTimeZone"];
+builder.Services.AddSingleton<TimeProvider>(string.IsNullOrWhiteSpace(appTimeZoneId)
+    ? TimeProvider.System
+    : new ConfiguredTimeZoneTimeProvider(TimeZoneInfo.FindSystemTimeZoneById(appTimeZoneId)));
 builder.Services.AddScoped<RegistrationService>();
 
 var connectionString = builder.Configuration.GetConnectionString("DefaultConnection")
@@ -63,6 +67,14 @@ if (app.Environment.IsDevelopment())
     var context = services.GetRequiredService<ApplicationDbContext>();
     await DbInitializer.SeedAsync(context, services.GetRequiredService<TimeProvider>());
     await IdentitySeedData.SeedAsync(services, builder.Configuration);
+}
+
+// Production: migrations are applied deliberately (see README). Identity seeding (roles + the two classroom
+// accounts) is opt-in so a freshly migrated database can be bootstrapped without Development mode.
+if (!app.Environment.IsDevelopment() && builder.Configuration.GetValue<bool>("Seeding:IdentityOnStartup"))
+{
+    using var scope = app.Services.CreateScope();
+    await IdentitySeedData.SeedAsync(scope.ServiceProvider, builder.Configuration);
 }
 
 app.Run();
