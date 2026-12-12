@@ -1,0 +1,16 @@
+﻿@model CampusEvents.Models.Event
+@{
+    ViewData["Title"] = "Delete Draft Event";
+}
+
+<h1>Delete Draft Event</h1>
+
+<div class="confirmation-panel">
+    <h2>@Model.Title</h2>
+    <p>@Model.Location</p>
+    <p class="destructive-note">This action permanently deletes this Draft Event. It cannot be undone.</p>
+    <form asp-controller="Events" asp-action="DeleteConfirmed" asp-route-id="@Model.Id" method="post" asp-antiforgery="true">
+        <button type="submit" class="button-danger">Permanently Delete Draft</button>
+    </form>
+    <p><a asp-controller="Events" asp-action="Manage">Keep Draft</a></p>
+</div>
